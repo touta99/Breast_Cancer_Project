@@ -1,32 +1,43 @@
-from flask import Flask, render_template, request
+import streamlit as st
 import numpy as np
-import pandas as pd
 import pickle
 
-# loading model
-model = pickle.load(open('model.pkl', 'rb'))
+# Charger le modèle et le scaler
+model = pickle.load(open("model.pkl", "rb"))
+scaler = pickle.load(open("scaler.pkl", "rb"))
 
-# flask app
-app = Flask(__name__)
+st.set_page_config(page_title="Breast Cancer Prediction", layout="centered")
 
+st.title("🩺 Breast Cancer Prediction App")
+st.write("Cette application prédit si une tumeur est **bénigne** ou **maligne**.")
 
-@app.route('/')
-def home():
-    return render_template('index.html')
+st.divider()
 
+st.subheader("🧪 Entrez les caractéristiques")
 
-@app.route('/predict', methods=['POST'])
-def predict():
-    features = request.form['feature']
-    features = features.split(',')
-    np_features = np.asarray(features, dtype=np.float32)
+# Inputs utilisateur (exemple avec les features principales)
+radius_mean = st.number_input("Radius Mean", 0.0, 50.0, 14.0)
+texture_mean = st.number_input("Texture Mean", 0.0, 50.0, 19.0)
+perimeter_mean = st.number_input("Perimeter Mean", 0.0, 200.0, 90.0)
+area_mean = st.number_input("Area Mean", 0.0, 3000.0, 600.0)
+smoothness_mean = st.number_input("Smoothness Mean", 0.0, 1.0, 0.1)
 
-    # prediction
-    pred = model.predict(np_features.reshape(1, -1))
-    message = ['Cancrouse' if pred[0] == 1 else 'Not Cancrouse']
-    # print(message[0])
-    return render_template('index.html', message=message)
+# Tu dois garder EXACTEMENT le même ordre que X à l'entraînement
+features = np.array([[ 
+    radius_mean,
+    texture_mean,
+    perimeter_mean,
+    area_mean,
+    smoothness_mean
+]])
 
+# Mise à l’échelle
+features_scaled = scaler.transform(features)
 
-if __name__ == '__main__':
-    app.run(debug=True)
+if st.button("🔍 Prédire"):
+    prediction = model.predict(features_scaled)
+
+    if prediction[0] == 1:
+        st.error("⚠️ Tumeur **Maligne**")
+    else:
+        st.success("✅ Tumeur **Bénigne**")
