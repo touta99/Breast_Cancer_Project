@@ -99,16 +99,16 @@ if st.button("🔍 Lancer la prédiction"):
     prediction = model.predict(features_scaled)
     probability = model.predict_proba(features_scaled)
 
-   if prediction[0] == 1:
-    st.markdown(
-        f"<div class='badge badge-red'>⚠️ Tumeur Maligne – {probability[0][1]*100:.2f}%</div>",
-        unsafe_allow_html=True
-    )
-    else:
-    st.markdown(
-        f"<div class='badge badge-green'>✅ Tumeur Bénigne – {probability[0][0]*100:.2f}%</div>",
-        unsafe_allow_html=True
-    )
+     if prediction[0] == 1:
+        st.markdown(
+           f"<div class='badge badge-red'>⚠️ Tumeur Maligne – {probability[0][1]*100:.2f}%</div>",
+           unsafe_allow_html=True
+       )
+     else:
+        st.markdown(
+           f"<div class='badge badge-green'>✅ Tumeur Bénigne – {probability[0][0]*100:.2f}%</div>",
+           unsafe_allow_html=True
+       )
 st.divider()
 st.subheader("📊 Analyse Exploratoire des Données (EDA)")
 
