@@ -2,6 +2,29 @@ import streamlit as st
 import numpy as np
 import pickle
 
+st.markdown("""
+<style>
+.main {
+    background-color: #f7f9fc;
+}
+h1 {
+    color: #0f4c81;
+}
+.badge {
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-weight: bold;
+    color: white;
+}
+.badge-green {
+    background-color: #2ecc71;
+}
+.badge-red {
+    background-color: #e74c3c;
+}
+</style>
+""", unsafe_allow_html=True)
+
 # Load model & scaler
 model = pickle.load(open("model.pkl", "rb"))
 scaler = pickle.load(open("scaler.pkl", "rb"))
@@ -76,7 +99,45 @@ if st.button("🔍 Lancer la prédiction"):
     prediction = model.predict(features_scaled)
     probability = model.predict_proba(features_scaled)
 
-    if prediction[0] == 1:
-        st.error(f"⚠️ **Tumeur Maligne**\n\nProbabilité : {probability[0][1]*100:.2f}%")
+   if prediction[0] == 1:
+    st.markdown(
+        f"<div class='badge badge-red'>⚠️ Tumeur Maligne – {probability[0][1]*100:.2f}%</div>",
+        unsafe_allow_html=True
+    )
     else:
-        st.success(f"✅ **Tumeur Bénigne**\n\nProbabilité : {probability[0][0]*100:.2f}%")
+    st.markdown(
+        f"<div class='badge badge-green'>✅ Tumeur Bénigne – {probability[0][0]*100:.2f}%</div>",
+        unsafe_allow_html=True
+    )
+st.divider()
+st.subheader("📊 Analyse Exploratoire des Données (EDA)")
+
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("data.csv")
+df['diagnosis'] = df['diagnosis'].map({'M': 'Malignant', 'B': 'Benign'})
+
+fig1, ax1 = plt.subplots()
+sns.countplot(x=df['diagnosis'], ax=ax1)
+ax1.set_title("Distribution des diagnostics")
+st.pyplot(fig1)
+
+st.divider()
+st.subheader("📁 Prédiction à partir d’un fichier CSV")
+
+uploaded_file = st.file_uploader("Téléverser un fichier CSV (1 patient)", type=["csv"])
+
+if uploaded_file:
+    patient_df = pd.read_csv(uploaded_file)
+    st.write("Aperçu du fichier :", patient_df.head())
+
+    patient_scaled = scaler.transform(patient_df)
+    pred = model.predict(patient_scaled)
+    prob = model.predict_proba(patient_scaled)
+
+    if pred[0] == 1:
+        st.error(f"⚠️ Maligne – {prob[0][1]*100:.2f}%")
+    else:
+        st.success(f"✅ Bénigne – {prob[0][0]*100:.2f}%")
